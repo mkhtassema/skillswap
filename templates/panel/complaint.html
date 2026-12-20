@@ -1,0 +1,26 @@
+{% extends 'panel/layout.html' %}{% load skillswap_tags %}
+{% block panel %}
+<a class="small" href="{% url 'panel_list' 'complaints' %}">← {% tk 'ent_' 'complaints' %}</a>
+<h3 class="mt-2 mb-3">{% t 'complaint' %} #{{ complaint.pk }} <small class="muted fs-6">{% tk 'complaint_' complaint.status %}</small></h3>
+<div class="card mb-3"><div class="card-body">
+  <div class="row">
+    <div class="col-md-6"><div class="muted small">{% t 'col_lesson' %}</div>#{{ complaint.lesson.pk }} {{ complaint.lesson.skill|lname:lang }} · {% include '_status.html' with status=complaint.lesson.status %}</div>
+    <div class="col-md-6"><div class="muted small">{% t 'col_reporter' %}</div>{{ complaint.reporter.display_name }}</div>
+    <div class="col-md-6 mt-3"><div class="muted small">{% t 'col_learner' %}</div>{{ complaint.lesson.learner.display_name }}</div>
+    <div class="col-md-6 mt-3"><div class="muted small">{% t 'col_mentor' %}</div>{{ complaint.lesson.mentor.display_name }}</div>
+    <div class="col-12 mt-3"><div class="muted small">{% t 'col_reason' %}</div>{{ complaint.reason }}</div>
+  </div>
+  <hr><div class="muted small mb-1">{% t 'lesson_ledger' %}</div>
+  {% for tx in transactions %}<div class="small">{% tk 'tx_' tx.kind %} · {{ tx.wallet.user.username }} · <b>{{ tx.sign }}{{ tx.hours }}&nbsp;{% t 'h' %}</b></div>{% endfor %}
+</div></div>
+{% if complaint.status == 'open' %}
+<div class="card"><div class="card-header">{% t 'resolve' %}</div><div class="card-body">
+  <form method="post" novalidate>{% csrf_token %}
+    <div class="mb-3">{% for radio in form.resolution %}<div class="form-check">{{ radio.tag }}<label class="form-check-label" for="{{ radio.id_for_label }}">{{ radio.choice_label }}</label></div>{% endfor %}
+      {% for e in form.resolution.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+    <div class="mb-3"><label class="form-label">{{ form.admin_note.label }}</label>{{ form.admin_note }}</div>
+    <button class="btn btn-primary">{% t 'apply' %}</button></form>
+</div></div>
+{% else %}<div class="card"><div class="card-body">{% t 'f_resolution' %}: <b>{% tk 'resolution_' complaint.resolution %}</b>{% if complaint.admin_note %}<div class="mt-1">{{ complaint.admin_note }}</div>{% endif %}
+  <div class="muted small mt-2">{{ complaint.resolved_by.display_name }} · {{ complaint.resolved_at|date:"d.m.Y H:i" }}</div></div></div>{% endif %}
+{% endblock %}

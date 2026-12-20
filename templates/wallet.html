@@ -1,0 +1,23 @@
+{% extends 'base.html' %}{% load skillswap_tags %}
+{% block title %}{% t 'nav_wallet' %}{% endblock %}
+{% block content %}
+<h2 class="mb-3">{% icon 'hourglass' %} {% t 'nav_wallet' %}</h2>
+<div class="row g-3 mb-3">
+  <div class="col-6 col-md-3"><div class="card"><div class="card-body"><div class="muted small">{% t 'wallet_available' %}</div><div class="hours-big">{{ wallet.available }}</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="card"><div class="card-body"><div class="muted small">{% t 'wallet_reserved' %}</div><div class="hours-big" style="color:var(--ss-amber)">{{ wallet.reserved }}</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="card"><div class="card-body"><div class="muted small">{% t 'wallet_earned' %}</div><div class="hours-big">{{ earned }}</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="card"><div class="card-body"><div class="muted small">{% t 'wallet_spent' %}</div><div class="hours-big" style="color:var(--ss-ink)">{{ spent }}</div></div></div></div>
+</div>
+<div class="alert alert-light border small">{% t 'wallet_explain' %}</div>
+<div class="card"><div class="card-header">{% t 'history' %}</div>
+<div class="table-responsive"><table class="table mb-0 align-middle">
+  <thead><tr><th>{% t 'col_when' %}</th><th>{% t 'col_kind' %}</th><th>{% t 'col_lesson' %}</th><th class="text-end">{% t 'col_hours' %}</th><th class="text-end">{% t 'col_balance' %}</th></tr></thead>
+  <tbody>
+  {% for tx in transactions %}
+  <tr><td>{{ tx.created_at|date:"d.m.Y H:i" }}</td><td>{% tk 'tx_' tx.kind %}</td>
+    <td>{% if tx.lesson %}<a href="{% url 'lesson_detail' tx.lesson.pk %}">#{{ tx.lesson.pk }} {{ tx.lesson.skill|lname:lang }}</a>{% elif tx.kind == 'adjust' %}<span class="muted">{{ tx.note }}</span>{% else %}<span class="muted">—</span>{% endif %}</td>
+    <td class="text-end fw-bold {% if tx.sign == '+' %}text-success{% else %}text-danger{% endif %}">{{ tx.sign }}{{ tx.hours }}</td>
+    <td class="text-end muted">{{ tx.balance_after }} (+{{ tx.reserved_after }})</td></tr>
+  {% empty %}<tr><td colspan="5" class="text-center muted py-4">—</td></tr>{% endfor %}
+  </tbody></table></div></div>
+{% endblock %}

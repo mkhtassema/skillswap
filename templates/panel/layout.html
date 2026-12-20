@@ -1,0 +1,12 @@
+{% extends 'base.html' %}{% load skillswap_tags %}
+{% block title %}{% t 'nav_panel' %}{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-xl-3 col-lg-3"><div class="panel-side">
+    <div class="px-3 py-2 muted small text-uppercase fw-bold">{% t 'nav_panel' %}</div>
+    <a href="{% url 'panel_home' %}" class="{% if not entity %}active{% endif %}">{% icon 'chart-column' %} {% t 'panel_overview' %}</a>
+    {% for key in nav %}<a href="{% url 'panel_list' key %}" class="{% if entity == key %}active{% endif %}">{% ent_icon key %} {% tk 'ent_' key %}</a>{% endfor %}
+  </div></div>
+  <div class="col-xl-9 col-lg-9">{% block panel %}{% endblock %}</div>
+</div>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends 'base.html' %}{% load skillswap_tags %}
+{% block title %}{% t 'nav_notifications' %}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3"><h2 class="mb-0">{% icon 'bell' %} {% t 'nav_notifications' %}</h2>
+  <form method="post" action="{% url 'notifications_read' %}">{% csrf_token %}<button class="btn btn-sm btn-outline-primary">{% t 'mark_all_read' %}</button></form></div>
+<div class="card"><div class="list-group list-group-flush">
+  {% for n in items %}
+  <a class="list-group-item list-group-item-action notif {% if not n.is_read %}unread{% endif %}" href="{% url 'notification_go' n.pk %}">
+    <div class="d-flex justify-content-between"><span>{% notif_text n %}</span><span class="muted small">{{ n.created_at|date:"d.m.Y H:i" }}</span></div></a>
+  {% empty %}<div class="list-group-item muted text-center py-4">{% t 'no_notifications' %}</div>{% endfor %}
+</div></div>
+{% endblock %}

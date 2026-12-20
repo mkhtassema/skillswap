@@ -1,0 +1,13 @@
+{% extends 'base.html' %}{% load skillswap_tags %}
+{% block title %}{% t 'nav_login' %}{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-md-6 col-lg-5">
+  <div class="card"><div class="card-body p-4">
+    <h2 class="mb-3">{% t 'login_title' %}</h2>
+    <form method="post" novalidate>{% csrf_token %}{% include '_form.html' %}
+      <input type="hidden" name="next" value="{{ next }}">
+      <button class="btn btn-primary w-100" type="submit">{% t 'nav_login' %}</button></form>
+    <p class="mt-3 mb-0 text-center">{% t 'no_account' %} <a href="{% url 'register' %}">{% t 'nav_register' %}</a></p>
+  </div></div>
+</div></div>
+{% endblock %}

@@ -1,0 +1,103 @@
+{% extends 'base.html' %}{% load skillswap_tags %}
+{% block content %}
+<section class="hero2" id="hero2">
+  <div class="aurora"><i></i><i></i><i></i></div>
+  <div class="orbit" aria-hidden="true">
+    {% for s in skills %}<span class="orb" style="--i:{{ forloop.counter0 }};--d:{{ forloop.counter0|add:3 }}" data-depth="{{ forloop.counter|add:1 }}">{% icon s.icon %}</span>{% endfor %}
+  </div>
+  <div class="hero2-inner">
+    <p class="kicker"><span class="logo-mark" aria-hidden="true"><span>S</span><span>S</span></span>SkillSwap</p>
+    <h1 class="hero2-title">{% t 'hero_title' %}</h1>
+    <p class="hero2-lead">{% t 'hero_text' %}</p>
+    <form class="hero-search" action="{% url 'search' %}" method="get" role="search">
+      <input type="search" name="q" placeholder="{% t 'hero_search_ph' %}" aria-label="{% t 'search_title' %}" autocomplete="off">
+      <button type="submit">{% t 'hero_search_btn' %}</button>
+    </form>
+    <div class="hero2-cta">
+      {% if user.is_authenticated %}
+        <a class="btn btn-amber btn-lg" href="{% url 'skills' %}">{% t 'hero_browse' %}</a>
+        {% if user.is_panel_user %}<a class="btn btn-ghost btn-lg" href="{% url 'panel_home' %}">{% t 'nav_panel' %}</a>
+        {% else %}<a class="btn btn-ghost btn-lg" href="{% url 'dashboard' %}">{% t 'nav_dashboard' %}</a>{% endif %}
+      {% else %}
+        <a class="btn btn-amber btn-lg" href="{% url 'register' %}">{% t 'hero_cta' %}</a>
+        <a class="btn btn-ghost btn-lg" href="{% url 'skills' %}">{% t 'hero_browse' %}</a>
+      {% endif %}
+    </div>
+  </div>
+  <div class="scroll-hint"><span>{% t 'scroll_hint' %}</span><i></i></div>
+</section>
+
+<div class="marquee" aria-hidden="true"><div class="track">
+  {% for r in "12" %}{% for s in skills %}<span>{% icon s.icon %} {{ s|lname:lang }}</span>{% endfor %}{% endfor %}
+</div></div>
+
+<section class="story" id="story">
+  <div class="story-sticky">
+    <div class="story-text">
+      <h3 class="mb-4">{% t 'how_title' %}</h3>
+      {% for n in "1234" %}
+      <div class="story-step" data-step="{{ n }}">
+        <span class="step-num mb-2">{{ n }}</span>
+        <h4 class="fw-bold">{% tk 'how_h' n %}</h4>
+        <p class="muted mb-0">{% tk 'how_p' n %}</p>
+      </div>
+      {% endfor %}
+      <div class="story-dots"><i></i><i></i><i></i><i></i></div>
+    </div>
+    <div class="story-stage" aria-hidden="true">
+      <svg viewBox="0 0 400 400" class="stage-svg">
+        <circle class="l1 base" cx="200" cy="200" r="150"/>
+        <circle class="l1 base2" cx="200" cy="200" r="118"/>
+        <text class="l1 big" x="200" y="222" text-anchor="middle">2 {% t 'story_hours' %}</text>
+        <circle class="l2 ring" cx="200" cy="200" r="168" pathLength="100"/>
+        <g class="l3">
+          {% for s in skills %}
+          <g class="chip" style="--i:{{ forloop.counter0 }}"><circle r="26"/><svg x="-15.0" y="-15.0" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{% icon_inner s.icon %}</svg></g>
+          {% endfor %}
+        </g>
+        <g class="l4">
+          <g class="who learner"><circle cx="46" cy="352" r="26"/><svg x="32.0" y="338.0" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{% icon_inner 'graduation-cap' %}</svg></g>
+          <g class="who mentor"><circle cx="354" cy="352" r="26"/><svg x="340.0" y="338.0" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{% icon_inner 'presentation' %}</svg></g>
+          <g class="token"><circle r="16"/><text y="6" text-anchor="middle">1h</text></g>
+        </g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section class="wheel-sec reveal my-5">
+  <h3 class="mb-1 split">{% t 'wheel_title' %}</h3>
+  <p class="muted mb-3" id="wheelHint">{% t 'wheel_hint' %}</p>
+  <div class="wheel-wrap">
+    <svg id="wheel" viewBox="0 0 440 440" class="wheel-svg"></svg>
+    <div class="wheel-panel" id="wheelPanel"></div>
+  </div>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><g id="hubIcon" fill="none" stroke="#0f766e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{% icon_inner 'hourglass' %}</g></svg>
+  <ul id="wheelData" hidden>
+    {% for c in categories %}
+    <li data-name="{{ c|lname:lang }}" data-count="{{ c.skills.count }}">
+      {% for s in c.skills.all %}<a href="{% url 'skill_detail' s.pk %}">{% icon s.icon %} {{ s|lname:lang }}</a>{% endfor %}
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+
+<h3 class="split pop-title">{% t 'popular_skills' %}</h3>
+<div class="pop-grid">
+  {% for s in skills %}
+  <a class="pop-card glow reveal" data-c="{{ s.category_id }}" style="--d:{{ forloop.counter0 }}" href="{% url 'skill_detail' s.pk %}">
+    <span class="big">{% icon s.icon %}</span>
+    <div class="pic">{% icon s.icon %}</div>
+    <div><div class="nm">{{ s|lname:lang }}</div><div class="mt">{{ s.category|lname:lang }} · {% t 'mentors_word' %}: {{ s.n }}</div></div>
+  </a>
+  {% endfor %}
+</div>
+
+{% if not user.is_authenticated %}
+<section class="cta-band reveal my-5">
+  <h3 class="split">{% t 'cta_title' %}</h3>
+  <a class="btn btn-amber btn-lg" href="{% url 'register' %}">{% t 'hero_cta' %}</a>
+</section>
+{% endif %}
+{% endblock %}
+{% block scripts %}{% load static %}<script src="{% static 'js/home.js' %}"></script>{% endblock %}

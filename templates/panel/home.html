@@ -1,0 +1,17 @@
+{% extends 'panel/layout.html' %}{% load skillswap_tags %}
+{% block panel %}
+<div class="staff-hello mb-4">
+  <div class="staff-hello-ic">{% icon 'shield-check' %}</div>
+  <div>
+    <h3 class="mb-1">{% t 'panel_welcome' name=user|ulabel:lang %}</h3>
+    <div class="muted">{% tk 'panel_role_d_' user.role %}</div>
+  </div>
+</div>
+<h5 class="mb-3">{% icon 'chart-column' %} {% t 'panel_overview' %}</h5>
+<div class="row g-3 mb-4">
+  {% for key, val in stats.items %}<div class="col-6 col-md-3"><div class="card"><div class="card-body"><div class="muted small">{% tk 'stat_p_' key %}</div><div class="hours-big">{{ val }}</div></div></div></div>{% endfor %}
+</div>
+<div class="card"><div class="card-header">{% icon 'triangle-alert' %} {% t 'open_complaints' %}</div><div class="list-group list-group-flush">
+  {% for c in latest %}<a class="list-group-item list-group-item-action" href="{% url 'panel_complaint' c.pk %}"><b>#{{ c.pk }}</b> · {{ c.reporter.username }}: {{ c.reason|truncatechars:90 }}</a>
+  {% empty %}<div class="list-group-item muted">{% t 'none_open' %}</div>{% endfor %}</div></div>
+{% endblock %}

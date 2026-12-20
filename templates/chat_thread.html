@@ -1,0 +1,47 @@
+{% extends 'base.html' %}{% load skillswap_tags %}
+{% block title %}{{ partner.display_name }}{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-lg-4 d-none d-lg-block"><div class="card"><div class="card-header">{% t 'nav_chat' %}</div>
+    {% for c in conversations %}<a class="convo {% if c.partner.pk == partner.pk %}active{% endif %}" href="{% url 'chat_thread' c.partner.username %}"><b>{{ c.partner.display_name }}</b>{% if c.unread %} <span class="badge text-bg-warning">{{ c.unread }}</span>{% endif %}<div class="muted small text-truncate">{{ c.last.body }}</div></a>
+    {% empty %}<div class="p-3 muted small">—</div>{% endfor %}</div></div>
+  <div class="col-lg-8">
+    <div class="d-flex justify-content-between align-items-center mb-2"><h4 class="mb-0">{{ partner.display_name }} <a class="small" href="{% url 'public_profile' partner.username %}">@{{ partner.username }}</a></h4></div>
+    <div class="chat-box" id="chatBox">
+      {% for m in thread %}<div class="bubble {% if m.sender_id == user.pk %}mine{% else %}theirs{% endif %}" data-id="{{ m.pk }}">{{ m.body }}<small>{{ m.created_at|date:"H:i" }}</small></div>{% endfor %}
+    </div>
+    <form class="d-flex gap-2 mt-2" id="chatForm" method="post" action="{% url 'chat_send' partner.username %}">{% csrf_token %}
+      <input class="form-control" name="body" id="chatInput" maxlength="1000" autocomplete="off" placeholder="{% t 'type_message' %}" required>
+      <button class="btn btn-primary" type="submit">{% t 'send' %}</button>
+    </form>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+(function () {
+  const box = document.getElementById('chatBox'), form = document.getElementById('chatForm'), input = document.getElementById('chatInput');
+  let lastId = {{ last_id }};
+  const pollUrl = "{% url 'chat_poll' partner.username %}";
+  function add(m) {
+    if (document.querySelector('[data-id="' + m.id + '"]')) return;
+    const d = document.createElement('div');
+    d.className = 'bubble ' + (m.mine ? 'mine' : 'theirs'); d.dataset.id = m.id;
+    d.textContent = m.body;
+    const s = document.createElement('small'); s.textContent = m.time; d.appendChild(s);
+    box.appendChild(d); box.scrollTop = box.scrollHeight; lastId = Math.max(lastId, m.id);
+  }
+  box.scrollTop = box.scrollHeight;
+  form.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    const body = input.value.trim(); if (!body) return;
+    const r = await fetch(form.action, {method: 'POST', body: new FormData(form), headers: {'X-Requested-With': 'fetch'}});
+    if (r.ok) { const j = await r.json(); add(j.message); input.value = ''; }
+  });
+  setInterval(async function () {
+    try { const r = await fetch(pollUrl + '?after=' + lastId); if (!r.ok) return;
+      (await r.json()).messages.forEach(add); } catch (e) {}
+  }, 3000);
+})();
+</script>
+{% endblock %}

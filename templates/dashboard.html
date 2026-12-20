@@ -1,0 +1,48 @@
+{% extends 'base.html' %}{% load skillswap_tags %}
+{% block title %}{% t 'nav_dashboard' %}{% endblock %}
+{% block content %}
+<h2 class="mb-4">{% t 'hello' name=user.display_name %}</h2>
+<div class="row g-3 mb-3">
+  <div class="col-md-4"><div class="card h-100"><div class="card-body">
+    <div class="muted small">{% t 'wallet_available' %}</div>
+    <div class="hours-big">{{ my_wallet.available }}<small class="fs-5"> {% t 'h' %}</small></div>
+    <div class="muted small mt-1">{% t 'wallet_reserved' %}: <b>{{ my_wallet.reserved }}</b> {% t 'h' %}</div>
+    <a class="btn btn-sm btn-outline-primary mt-3" href="{% url 'wallet' %}">{% t 'nav_wallet' %}</a>
+  </div></div></div>
+  <div class="col-md-8"><div class="card h-100">
+    <div class="card-header">{% t 'todo_title' %}</div>
+    <div class="list-group list-group-flush">
+      {% for l, key in todo %}
+      <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center" href="{% url 'lesson_detail' l.pk %}">
+        <span>{% tk '' key %} — <b>{{ l.skill|lname:lang }}</b> <span class="muted">({{ l.learner.display_name }} → {{ l.mentor.display_name }})</span></span>
+        <span class="badge text-bg-warning">{% t 'open' %}</span></a>
+      {% empty %}<div class="list-group-item muted">{% t 'todo_empty' %}</div>{% endfor %}
+    </div>
+  </div></div>
+</div>
+<div class="row g-3">
+  <div class="col-lg-7"><div class="card h-100">
+    <div class="card-header d-flex justify-content-between"><span>{% t 'upcoming' %}</span><a href="{% url 'lessons' %}" class="small">{% t 'see_all' %}</a></div>
+    <div class="list-group list-group-flush">
+      {% for l in lessons %}
+      <a class="list-group-item list-group-item-action" href="{% url 'lesson_detail' l.pk %}">
+        <div class="d-flex justify-content-between"><b>{% icon l.skill.icon %} {{ l.skill|lname:lang }}</b>{% include '_status.html' with status=l.status %}</div>
+        <div class="muted small">{{ l.scheduled_at|date:"d.m.Y H:i" }} · {{ l.hours }}&nbsp;{% t 'h' %} · {% if l.mentor_id == user.pk %}{% t 'role_learner' %}: {{ l.learner.display_name }}{% else %}{% t 'role_mentor' %}: {{ l.mentor.display_name }}{% endif %}</div>
+      </a>
+      {% empty %}<div class="list-group-item muted">{% t 'no_lessons' %} <a href="{% url 'skills' %}">{% t 'hero_browse' %}</a></div>{% endfor %}
+    </div>
+  </div></div>
+  <div class="col-lg-5">
+    <div class="card mb-3"><div class="card-header d-flex justify-content-between"><span>{% t 'nav_notifications' %}</span><a href="{% url 'notifications' %}" class="small">{% t 'see_all' %}</a></div>
+      <div class="list-group list-group-flush">
+        {% for n in notifications %}<a class="list-group-item list-group-item-action notif {% if not n.is_read %}unread{% endif %}" href="{% url 'notification_go' n.pk %}">{% notif_text n %}<div class="muted small">{{ n.created_at|date:"d.m H:i" }}</div></a>
+        {% empty %}<div class="list-group-item muted">{% t 'no_notifications' %}</div>{% endfor %}
+      </div></div>
+    <div class="card"><div class="card-header d-flex justify-content-between"><span>{% t 'nav_progress' %}</span><a href="{% url 'progress' %}" class="small">{% t 'see_all' %}</a></div>
+      <div class="card-body">
+        {% for p in progress %}<div class="mb-2"><div class="d-flex justify-content-between small"><span>{% icon p.skill.icon %} {{ p.skill|lname:lang }}</span><span>{{ p.hours_learned }}/{{ 10 }}&nbsp;{% t 'h' %}</span></div><div class="progress"><div class="progress-bar" style="width:{{ p.percent }}%"></div></div></div>
+        {% empty %}<span class="muted">{% t 'no_progress' %}</span>{% endfor %}
+      </div></div>
+  </div>
+</div>
+{% endblock %}

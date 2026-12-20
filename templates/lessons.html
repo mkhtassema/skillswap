@@ -1,0 +1,23 @@
+{% extends 'base.html' %}{% load skillswap_tags %}
+{% block title %}{% t 'nav_lessons' %}{% endblock %}
+{% block content %}
+<h2 class="mb-3">{% t 'nav_lessons' %}</h2>
+<form class="row g-2 mb-3" method="get">
+  <div class="col-auto"><select class="form-select" name="role" onchange="this.form.submit()">
+    <option value="all" {% if role == 'all' %}selected{% endif %}>{% t 'filter_all' %}</option>
+    <option value="learner" {% if role == 'learner' %}selected{% endif %}>{% t 'filter_as_learner' %}</option>
+    <option value="mentor" {% if role == 'mentor' %}selected{% endif %}>{% t 'filter_as_mentor' %}</option></select></div>
+  <div class="col-auto"><select class="form-select" name="status" onchange="this.form.submit()">
+    <option value="">{% t 'filter_any_status' %}</option>
+    {% for s in statuses %}<option value="{{ s }}" {% if s == status %}selected{% endif %}>{% tk 'status_' s %}</option>{% endfor %}</select></div>
+</form>
+<div class="card"><div class="table-responsive"><table class="table table-hover mb-0 align-middle">
+  <thead><tr><th>#</th><th>{% t 'col_skill' %}</th><th>{% t 'col_learner' %}</th><th>{% t 'col_mentor' %}</th><th>{% t 'col_when' %}</th><th>{% t 'col_hours' %}</th><th>{% t 'col_status' %}</th><th></th></tr></thead>
+  <tbody>
+  {% for l in lessons %}
+  <tr><td>{{ l.pk }}</td><td>{% icon l.skill.icon %} {{ l.skill|lname:lang }}</td><td>{{ l.learner.display_name }}</td><td>{{ l.mentor.display_name }}</td>
+    <td>{{ l.scheduled_at|date:"d.m.Y H:i" }}</td><td>{{ l.hours }}&nbsp;{% t 'h' %}</td><td>{% include '_status.html' with status=l.status %}</td>
+    <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{% url 'lesson_detail' l.pk %}">{% t 'open' %}</a></td></tr>
+  {% empty %}<tr><td colspan="8" class="text-center muted py-4">{% t 'no_lessons' %}</td></tr>{% endfor %}
+  </tbody></table></div></div>
+{% endblock %}

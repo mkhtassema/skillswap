@@ -1,0 +1,21 @@
+{% extends 'base.html' %}{% load skillswap_tags %}
+{% block title %}{{ skill|lname:lang }}{% endblock %}
+{% block content %}
+<a href="{% url 'skills' %}" class="small">← {% t 'nav_skills' %}</a>
+<h2 class="mt-2">{% icon skill.icon %} {{ skill|lname:lang }}</h2>
+<p class="muted">{{ skill.category|lname:lang }}{% if skill.description %} · {{ skill.description }}{% endif %}</p>
+<h5 class="mt-4 mb-3">{% t 'mentors_for_skill' %}</h5>
+<div class="row g-3">
+  {% for o in offers %}
+  <div class="col-md-6 col-lg-4"><div class="card h-100"><div class="card-body">
+    <h6 class="mb-0"><a href="{% url 'public_profile' o.user.username %}">{{ o.user.display_name }}</a></h6>
+    <div class="muted small mb-2">{{ o.user.university }}</div>
+    <span class="badge text-bg-light border">{% tk 'level_' o.level %}</span>
+    {% if o.rating %}<span class="stars ms-2">{% icon 'star' 'ic-fill' %}</span> <small>{{ o.rating|floatformat:1 }}</small>{% endif %}
+    <p class="small mt-2 mb-3">{{ o.description }}</p>
+    {% if user.is_panel_user %}<a class="btn btn-sm btn-outline-primary" href="{% url 'public_profile' o.user.username %}">{% t 'nav_profile' %}</a>
+    {% else %}<a class="btn btn-sm btn-primary" href="{% url 'public_profile' o.user.username %}?skill={{ skill.pk }}">{% t 'book_lesson' %}</a>{% endif %}
+  </div></div></div>
+  {% empty %}<p class="muted">{% t 'no_mentors' %}</p>{% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends 'base.html' %}{% load skillswap_tags %}
+{% block title %}{% t 'nav_profile' %}{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-lg-5"><div class="card"><div class="card-body">
+    <div class="d-flex justify-content-between align-items-start">
+      <div><h3 class="mb-0">{{ user.display_name }}</h3><div class="muted">@{{ user.username }}</div></div>
+      <a class="btn btn-sm btn-outline-primary" href="{% url 'profile_edit' %}">{% t 'edit' %}</a>
+    </div>
+    <hr>
+    <dl class="mb-0">
+      <dt class="small muted">{% t 'f_email' %}</dt><dd>{{ user.email }}</dd>
+      <dt class="small muted">{% t 'f_university' %}</dt><dd>{{ user.university|default:"—" }}</dd>
+      <dt class="small muted">{% t 'f_language' %}</dt><dd>{% tk 'lang_' user.language %}</dd>
+      <dt class="small muted">{% t 'f_bio' %}</dt><dd>{{ user.bio|default:"—" }}</dd>
+      <dt class="small muted">{% t 'mentor_rating' %}</dt><dd>{% if rating.n %}<span class="stars">{{ rating.a|stars }}</span> {{ rating.a|floatformat:1 }} ({{ rating.n }}){% else %}—{% endif %}</dd>
+    </dl>
+    <a class="btn btn-sm btn-outline-secondary mt-2" href="{% url 'public_profile' user.username %}">{% t 'view_public' %}</a>
+  </div></div></div>
+  <div class="col-lg-7">
+    <div class="card mb-3"><div class="card-header">{% t 'my_skills' %}</div>
+      <ul class="list-group list-group-flush">
+        {% for o in offered %}
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+          <div>{% icon o.skill.icon %} <b>{{ o.skill|lname:lang }}</b> <span class="badge text-bg-light border">{% tk 'level_' o.level %}</span><div class="muted small">{{ o.description }}</div></div>
+          <form method="post" action="{% url 'skill_remove' o.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">{% t 'remove' %}</button></form>
+        </li>
+        {% empty %}<li class="list-group-item muted">{% t 'no_skills_offered' %}</li>{% endfor %}
+      </ul></div>
+    <div class="card"><div class="card-header">{% t 'add_skill' %}</div><div class="card-body">
+      <form method="post" action="{% url 'skill_add' %}">{% csrf_token %}{% include '_form.html' with form=skill_form %}<button class="btn btn-primary">{% t 'add' %}</button></form>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

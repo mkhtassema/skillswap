@@ -1,0 +1,10 @@
+{% load skillswap_tags %}<label class="sf"><span>{% t 'search_category' %}</span>
+  <select class="form-select form-select-sm" name="category">
+    <option value="">{% t 'search_any_category' %}</option>
+    {% for c in sf_categories %}<option value="{{ c.pk }}" {% if c.pk == category %}selected{% endif %}>{{ c|lname:lang }}</option>{% endfor %}
+  </select></label>
+<label class="sf"><span>{% t 'search_level' %}</span>
+  <select class="form-select form-select-sm" name="level">
+    <option value="">{% t 'search_any_level' %}</option>
+    {% for lv in sf_levels %}<option value="{{ lv }}" {% if lv == level %}selected{% endif %}>{% tk 'level_' lv %}</option>{% endfor %}
+  </select></label>

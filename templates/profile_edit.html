@@ -1,0 +1,10 @@
+{% extends 'base.html' %}{% load skillswap_tags %}
+{% block title %}{% t 'edit_profile' %}{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-md-8 col-lg-6"><div class="card"><div class="card-body p-4">
+  <h3 class="mb-3">{% t 'edit_profile' %}</h3>
+  <form method="post" novalidate>{% csrf_token %}{% include '_form.html' %}
+    <button class="btn btn-primary" type="submit">{% t 'save' %}</button>
+    <a class="btn btn-link" href="{% if user.is_panel_user %}{% url 'panel_home' %}{% else %}{% url 'profile' %}{% endif %}">{% t 'cancel' %}</a></form>
+</div></div></div></div>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends 'base.html' %}{% load skillswap_tags %}
+{% block title %}{% t 'nav_progress' %}{% endblock %}
+{% block content %}
+<h2 class="mb-3">{% icon 'trending-up' %} {% t 'nav_progress' %}</h2>
+<div class="card game-card mb-4"><div class="card-body d-flex flex-wrap gap-4 align-items-center">
+  <div class="ring-wrap">
+    <svg viewBox="0 0 120 120" class="ring"><circle class="bg" cx="60" cy="60" r="52"/><circle class="fg" cx="60" cy="60" r="52" pathLength="100" style="--p:{{ game.pct }}"/></svg>
+    <div class="ring-in"><small>{% t 'game_level' %}</small><b>{{ game.level }}</b></div>
+  </div>
+  <div class="flex-grow-1" style="min-width:230px">
+    <div class="game-title">{% tk 'lvl_' game.level %}</div>
+    <div class="muted">{{ game.xp }} {% t 'game_xp' %}{% if not game.top %}{% endif %}</div>
+    <div class="muted small mt-1">{% if game.top %}{% t 'game_max' %}{% else %}{% t 'game_left' n=game.left name=game.next_name %}{% endif %}</div>
+    <div class="muted small">{% t 'game_rule' %}</div>
+  </div>
+  <div class="badges"><div class="fw-bold mb-2">{% t 'badges_title' %} <span class="muted">{{ game.earned }}/{{ game.total }}</span></div>
+    <div class="d-flex flex-wrap gap-2">
+    {% for b in game.badges %}<div class="badge-tile {% if b.on %}on{% endif %}" style="--i:{{ forloop.counter0 }}" title="{{ b.title }}">{% icon b.icon %}<span>{{ b.name }}</span></div>{% endfor %}
+    </div>
+  </div>
+</div></div>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3"><div class="card"><div class="card-body"><div class="muted small">{% t 'hours_learned' %}</div><div class="hours-big">{{ stats.learned }}</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="card"><div class="card-body"><div class="muted small">{% t 'hours_taught' %}</div><div class="hours-big">{{ stats.taught }}</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="card"><div class="card-body"><div class="muted small">{% t 'lessons_done' %}</div><div class="hours-big">{{ stats.lessons }}</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="card"><div class="card-body"><div class="muted small">{% t 'mentor_rating' %}</div><div class="hours-big">{% if stats.rating %}{{ stats.rating|floatformat:1 }}{% else %}—{% endif %}</div></div></div></div>
+</div>
+<div class="card"><div class="card-header">{% t 'progress_by_skill' %} <span class="muted small">({% t 'goal_note' goal=goal %})</span></div>
+  <div class="card-body">
+    {% for p in rows %}
+    <div class="mb-4"><div class="d-flex justify-content-between"><b>{% icon p.skill.icon %} {{ p.skill|lname:lang }}</b>
+      <span><span class="badge text-bg-light border">{% tk 'level_' p.level %}</span> {{ p.hours_learned }}/{{ goal }} {% t 'h' %} · {{ p.lessons_completed }} {% t 'lessons_word' %}</span></div>
+      <div class="progress mt-2"><div class="progress-bar" role="progressbar" style="width:{{ p.percent }}%"></div></div></div>
+    {% empty %}<p class="muted mb-0">{% t 'no_progress' %} <a href="{% url 'skills' %}">{% t 'hero_browse' %}</a></p>{% endfor %}
+  </div></div>
+{% endblock %}

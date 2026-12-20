@@ -1,0 +1,71 @@
+{% extends 'base.html' %}{% load skillswap_tags %}
+{% block title %}{% t 'search_title' %}{% endblock %}
+{% block content %}
+<h2 class="mb-3">{% icon 'search' %} {% t 'search_title' %}</h2>
+
+<form class="search-panel mb-3" method="get" action="{% url 'search' %}" id="searchForm">
+  <input type="hidden" name="type" value="{{ kind }}">
+  <div class="search-main">
+    {% icon 'search' %}
+    <input type="search" name="q" value="{{ q }}" placeholder="{% t 'search_placeholder' %}" aria-label="{% t 'search_title' %}" autocomplete="off" autofocus>
+    <button class="btn btn-primary">{% t 'search_btn' %}</button>
+  </div>
+  <div class="search-filters">
+    <label class="sf"><span>{% t 'search_category' %}</span>
+      <select class="form-select form-select-sm" name="category" onchange="this.form.submit()">
+        <option value="">{% t 'search_any_category' %}</option>
+        {% for c in categories %}<option value="{{ c.pk }}" {% if c.pk == category %}selected{% endif %}>{{ c|lname:lang }}</option>{% endfor %}
+      </select></label>
+    <label class="sf"><span>{% t 'search_level' %}</span>
+      <select class="form-select form-select-sm" name="level" onchange="this.form.submit()">
+        <option value="">{% t 'search_any_level' %}</option>
+        {% for lv in levels %}<option value="{{ lv }}" {% if lv == level %}selected{% endif %}>{% tk 'level_' lv %}</option>{% endfor %}
+      </select></label>
+    <label class="sf"><span>{% t 'filter_rating' %}</span>
+      <select class="form-select form-select-sm" name="rating" onchange="this.form.submit()">
+        <option value="0">{% t 'filter_any' %}</option>
+        {% for n in "345" %}<option value="{{ n }}" {% if min_rating|stringformat:"d" == n %}selected{% endif %}>{{ n }}{% if n != "5" %}+{% endif %} ★</option>{% endfor %}
+      </select></label>
+    <label class="sf"><span>{% t 'sort_label' %}</span>
+      <select class="form-select form-select-sm" name="sort" onchange="this.form.submit()">
+        {% for key in sorts %}<option value="{{ key }}" {% if key == sort %}selected{% endif %}>{% tk 'sort_' key %}</option>{% endfor %}
+      </select></label>
+    {% if filtered or q or sort != 'relevance' %}<a class="sf-reset" href="{% url 'search' %}">{% icon 'x' %} {% t 'search_reset' %}</a>{% endif %}
+  </div>
+</form>
+
+{% if results is not None %}
+<nav class="search-tabs mb-3">
+  {% for code, key in tabs %}
+  <a href="?q={{ q|urlencode }}&type={{ code }}&category={{ category|default_if_none:'' }}&level={{ level|default_if_none:'' }}&rating={{ min_rating }}&sort={{ sort }}"
+     class="{% if code == kind %}active{% endif %}{% if not counts|get_item:code %} empty{% endif %}">{% t key %} <span>{{ counts|get_item:code }}</span></a>
+  {% endfor %}
+</nav>
+{% if filtered %}<p class="muted small mb-3">{% icon 'map-pin' %} {% t 'search_places_note' %}</p>{% endif %}
+{% endif %}
+
+{% if results is None %}<p class="muted">{% t 'search_hint' %}</p>
+{% elif results.total == 0 %}<div class="alert alert-light border">{% if q and not filtered %}{% t 'search_none' q=q %}{% else %}{% t 'search_none_filters' %}{% endif %}</div>
+{% else %}
+
+{% if results.skills %}<h5 class="mt-4">{% icon 'graduation-cap' %} {% t 'search_skills' %} <span class="badge text-bg-secondary">{{ results.skills|length }}</span></h5>
+<div class="row g-3">{% for sc, s, n in results.skills %}
+  <div class="col-md-4"><a class="card skill-card" href="{% url 'skill_detail' s.pk %}"><div class="card-body"><div class="skill-icon">{% icon s.icon %}</div><b>{{ s|lname:lang }}</b><div class="muted small">{{ s.category|lname:lang }} · {% t 'mentors_word' %}: {{ n }}</div></div></a></div>{% endfor %}</div>{% endif %}
+
+{% if results.mentors %}<h5 class="mt-4">{% icon 'user' %} {% t 'search_mentors' %} <span class="badge text-bg-secondary">{{ results.mentors|length }}</span></h5>
+<div class="row g-3">{% for sc, u, offers in results.mentors %}
+  <div class="col-md-4"><div class="card h-100"><div class="card-body">
+    <div class="d-flex justify-content-between align-items-start gap-2">
+      <div><b><a href="{% url 'public_profile' u.username %}">{{ u.display_name }}</a></b> <span class="muted small">@{{ u.username }}</span>
+        <div class="muted small">{{ u.university }}</div></div>
+      {% if u.reviews %}<span class="rating-pill" title="{{ u.reviews }}">★ {{ u.rating|floatformat:1 }}</span>{% endif %}
+    </div>
+    <div class="muted small mt-1">{% if u.reviews %}{{ u.reviews }} {% t 'reviews_word' %} · {% else %}{% t 'no_reviews_short' %} · {% endif %}{% t 'lessons_word' %}: {{ u.lessons_done }}</div>
+    <div class="mt-2 d-flex flex-wrap gap-1">{% for o in offers %}<span class="badge text-bg-light border">{% icon o.skill.icon %} {{ o.skill|lname:lang }} <span class="lvl lvl-{{ o.level }}">{% tk 'level_' o.level %}</span></span>{% endfor %}</div>
+  </div></div></div>{% endfor %}</div>{% endif %}
+
+{% if results.places %}<h5 class="mt-4">{% icon 'map-pin' %} {% t 'search_places' %} <span class="badge text-bg-secondary">{{ results.places|length }}</span></h5>
+<div class="row g-3">{% for sc, l in results.places %}
+  <div class="col-md-4"><a class="card skill-card" href="{% url 'map' %}"><div class="card-body"><b>{% icon 'map-pin' %} {{ l|lname:lang }}</b><div class="muted small">{{ l|laddress:lang }}</div><div class="small mt-1">{{ l|ldesc:lang }}</div></div></a></div>{% endfor %}</div>{% endif %}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,105 @@
+{% load static skillswap_tags %}<!doctype html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}SkillSwap{% endblock %} · SkillSwap</title>
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <link rel="icon" type="image/svg+xml" href="{% static 'img/logo.svg' %}">
+  {% block head %}{% endblock %}
+</head>
+<body data-v-required="{% t 'v_required' %}" data-v-minlength="{% t 'v_minlength' n='{n}' %}" data-v-maxlength="{% t 'v_maxlength' n='{n}' %}" data-v-email="{% t 'v_email' %}" data-v-name="{% t 'v_name' %}" data-v-mismatch="{% t 'v_mismatch' %}" data-v-pwmix="{% t 'v_pw_mix' %}" data-v-weak="{% t 'v_pw_weak' %}" data-v-ok="{% t 'v_pw_ok' %}" data-v-strong="{% t 'v_pw_strong' %}" data-v-matchok="{% t 'v_match_ok' %}" data-v-show="{% t 'v_show' %}" data-v-hide="{% t 'v_hide' %}" data-v-future="{% t 'v_future' %}" data-v-fix="{% t 'v_fix' %}">
+{% if user.is_authenticated and user.is_panel_user %}
+{# ---- staff (administrator / moderator): own header, only what the role needs ---- #}
+<nav class="navbar navbar-expand-lg navbar-dark sticky-top navbar-staff">
+  <div class="container-fluid px-4">
+    <a class="navbar-brand" href="{% url 'panel_home' %}"><span class="logo-mark" aria-hidden="true"><span>S</span><span>S</span></span>SkillSwap</a>
+    <span class="staff-badge">{% icon 'shield-check' %} {% tk 'role_' user.role %}</span>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav"><span class="navbar-toggler-icon"></span></button>
+    <div class="collapse navbar-collapse" id="nav">
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'panel_home' %}active{% endif %}" href="{% url 'panel_home' %}">{% icon 'chart-column' %} {% t 'nav_panel_home' %}</a></li>
+        <li class="nav-item"><a class="nav-link {% if entity == 'complaints' %}active{% endif %}" href="{% url 'panel_list' 'complaints' %}">{% icon 'triangle-alert' %} {% t 'ent_complaints' %}{% if open_complaints %} <span class="badge text-bg-warning">{{ open_complaints }}</span>{% endif %}</a></li>
+        <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'skills' %}active{% endif %}" href="{% url 'skills' %}" title="{% t 'nav_view_site_hint' %}">{% icon 'book-open' %} {% t 'nav_catalogue' %}</a></li>
+        <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'map' %}active{% endif %}" href="{% url 'map' %}">{% icon 'map' %} {% t 'nav_map' %}</a></li>
+      </ul>
+      <div class="lang-switch me-3">
+        {% for code, label in language_choices %}<a href="{% url 'set_language' code %}" class="{% if code == lang %}active{% endif %}">{{ label }}</a>{% endfor %}
+      </div>
+      <a class="nav-link me-2 position-relative" href="{% url 'notifications' %}" title="{% t 'nav_notifications' %}">{% icon 'bell' %} {% if unread_notifications %}<span class="badge rounded-pill text-bg-warning notif-badge position-absolute top-0 start-100 translate-middle">{{ unread_notifications }}</span>{% endif %}</a>
+      <div class="dropdown">
+        <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">{% icon 'user' %} {{ user.get_full_name|default:user.username }}</a>
+        <ul class="dropdown-menu dropdown-menu-end">
+          <li><h6 class="dropdown-header">{% tk 'role_' user.role %} · @{{ user.username }}</h6></li>
+          <li><a class="dropdown-item" href="{% url 'profile_edit' %}">{% t 'nav_account' %}</a></li>
+          <li><hr class="dropdown-divider"></li>
+          <li><form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="dropdown-item" type="submit">{% t 'nav_logout' %}</button></form></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</nav>
+{% else %}
+<nav class="navbar navbar-expand-xl navbar-dark sticky-top">
+  <div class="container-fluid px-4">
+    <a class="navbar-brand" href="{% url 'home' %}"><span class="logo-mark" aria-hidden="true"><span>S</span><span>S</span></span>SkillSwap</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav"><span class="navbar-toggler-icon"></span></button>
+    <div class="collapse navbar-collapse" id="nav">
+      <ul class="navbar-nav me-auto">
+        {% if user.is_authenticated %}
+        <li class="nav-item"><a class="nav-link" href="{% url 'dashboard' %}">{% t 'nav_dashboard' %}</a></li>
+        {% endif %}
+        <li class="nav-item"><a class="nav-link" href="{% url 'skills' %}">{% t 'nav_skills' %}</a></li>
+        {% if user.is_authenticated %}
+        <li class="nav-item"><a class="nav-link" href="{% url 'lessons' %}">{% t 'nav_lessons' %}</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'chat_inbox' %}">{% t 'nav_chat' %}{% if unread_messages %} <span class="badge text-bg-warning">{{ unread_messages }}</span>{% endif %}</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'progress' %}">{% t 'nav_progress' %}</a></li>
+        {% endif %}
+        <li class="nav-item"><a class="nav-link" href="{% url 'map' %}">{% t 'nav_map' %}</a></li>
+      </ul>
+      <form class="nav-search me-2 my-2 my-xl-0" action="{% url 'search' %}" method="get" role="search">
+        <label class="ns-box">{% icon 'search' %}<input type="search" name="q" value="{{ q|default:'' }}" placeholder="{% t 'search_placeholder' %}" aria-label="{% t 'search_title' %}" autocomplete="off"></label>
+        <div class="ns-drop">
+          {% include '_search_filters.html' %}
+          <div class="ns-foot"><a href="{% url 'search' %}">{% t 'search_advanced' %} →</a><button class="btn btn-sm btn-amber" type="submit">{% t 'search_btn' %}</button></div>
+        </div>
+      </form>
+      <div class="lang-switch me-2">
+        {% for code, label in language_choices %}<a href="{% url 'set_language' code %}" class="{% if code == lang %}active{% endif %}">{{ label }}</a>{% endfor %}
+      </div>
+      {% if user.is_authenticated %}
+      <a class="wallet-pill me-2" href="{% url 'wallet' %}" title="{% t 'wallet_title' %}">{% icon 'hourglass' %} {{ my_wallet.available }}&nbsp;{% t 'h' %}{% if my_wallet.reserved %} <small>(+{{ my_wallet.reserved }})</small>{% endif %}</a>
+      <a class="nav-link me-2 position-relative" href="{% url 'notifications' %}" title="{% t 'nav_notifications' %}">{% icon 'bell' %} {% if unread_notifications %}<span class="badge rounded-pill text-bg-warning notif-badge position-absolute top-0 start-100 translate-middle">{{ unread_notifications }}</span>{% endif %}</a>
+      <div class="dropdown">
+        <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">{{ user.display_name }}</a>
+        <ul class="dropdown-menu dropdown-menu-end">
+          <li><a class="dropdown-item" href="{% url 'profile' %}">{% t 'nav_profile' %}</a></li>
+          <li><a class="dropdown-item" href="{% url 'wallet' %}">{% t 'nav_wallet' %}</a></li>
+          <li><hr class="dropdown-divider"></li>
+          <li><form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="dropdown-item" type="submit">{% t 'nav_logout' %}</button></form></li>
+        </ul>
+      </div>
+      {% else %}
+      <a class="btn btn-sm btn-outline-light me-2" href="{% url 'login' %}">{% t 'nav_login' %}</a>
+      <a class="btn btn-sm btn-amber" href="{% url 'register' %}">{% t 'nav_register' %}</a>
+      {% endif %}
+    </div>
+  </div>
+</nav>
+{% endif %}
+
+<main class="container py-4" style="max-width:1240px">
+  {% for m in messages %}
+  <div class="alert alert-{% if m.level_tag == 'error' %}danger{% else %}{{ m.level_tag }}{% endif %}{% if 'celebrate' in m.extra_tags %} celebrate{% endif %} alert-dismissible fade show" role="alert">{{ m }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+  {% endfor %}
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="container pb-4 text-center">SkillSwap · {% t 'footer_tagline' %}</footer>
+<script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
+<script src="{% static 'js/fx.js' %}"></script>
+<script src="{% static 'js/forms.js' %}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

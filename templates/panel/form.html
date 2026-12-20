@@ -1,0 +1,14 @@
+{% extends 'panel/layout.html' %}{% load skillswap_tags %}
+{% block panel %}
+<a class="small" href="{% url 'panel_list' entity %}">← {% tk 'ent_' entity %}</a>
+<h3 class="mt-2 mb-3">{% if obj %}{% t 'edit' %}{% else %}{% t 'add' %}{% endif %}: {% tk 'ent1_' entity %}</h3>
+<div class="row g-3"><div class="col-lg-8"><div class="card"><div class="card-body">
+  <form method="post" novalidate>{% csrf_token %}{% include '_form.html' %}
+    <button class="btn btn-primary" type="submit">{% t 'save' %}</button> <a class="btn btn-link" href="{% url 'panel_list' entity %}">{% t 'cancel' %}</a></form>
+</div></div></div>
+{% if adjust_form %}<div class="col-lg-4"><div class="card"><div class="card-header">{% icon 'hourglass' %} {% t 'adjust_wallet' %}</div><div class="card-body">
+  {% if wallet %}<p class="mb-2">{% t 'wallet_available' %}: <b>{{ wallet.available }}</b> · {% t 'wallet_reserved' %}: <b>{{ wallet.reserved }}</b></p>{% endif %}
+  <form method="post" action="{% url 'panel_wallet_adjust' obj.pk %}">{% csrf_token %}{% include '_form.html' with form=adjust_form %}<button class="btn btn-amber">{% t 'apply' %}</button></form>
+</div></div></div>{% endif %}
+</div>
+{% endblock %}
